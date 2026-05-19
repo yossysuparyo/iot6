@@ -1,0 +1,117 @@
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:7176
+load:0x40078000,len:15564
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+0x40080400: _init at ??:?
+
+entry 0x4008069c
+I (27) boot: ESP-IDF v5.1.2 2nd stage bootloader
+I (27) boot: compile time Apr 30 2026 09:42:18
+I (27) boot: Multicore bootloader
+I (30) boot: chip revision: v3.1
+I (34) boot.esp32: SPI Speed      : 40MHz
+I (39) boot.esp32: SPI Mode       : DIO
+I (43) boot.esp32: SPI Flash Size : 4MB
+I (48) boot: Enabling RNG early entropy source...
+I (53) boot: Partition Table:
+I (57) boot: ## Label            Usage          Type ST Offset   Length
+I (64) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (72) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (79) boot:  2 factory          factory app      00 00 00010000 00100000
+I (87) boot: End of partition table
+
+I (91) boot: ========== Secure Boot V2 ==========
+I (96) secure_boot_v2: Secure boot V2 is enabled
+I (101) secure_boot_v2: Verifying with RSA-PSS...
+I (107) secure_boot_v2: Signature block 0 is valid (RSA-3072)
+I (113) secure_boot_v2: Verifying bootloader signature...
+I (120) secure_boot_v2: Bootloader signature verified successfully!
+I (127) secure_boot_v2: Verifying app signature...
+I (133) secure_boot_v2: App signature block 0 is valid
+I (139) secure_boot_v2: App signature verified successfully!
+I (145) secure_boot_v2: Secure boot verification passed.
+
+I (152) flash_encrypt: ========== Flash Encryption ==========
+I (158) flash_encrypt: Flash encryption is enabled (DEVELOPMENT mode)
+I (165) flash_encrypt: flash encryption is enabled (3 plaintext flashes left)
+I (173) flash_encrypt: Generating new flash encryption key...
+I (180) efuse: Burning FLASH_CRYPT_CNT efuse (value 0x01)
+I (187) flash_encrypt: AES-256 flash encryption key generated and stored in eFuse BLK1
+I (255) flash_encrypt: Erasing partition table...
+I (310) flash_encrypt: Encrypting partition table...
+I (378) flash_encrypt: Erasing NVS partition...
+I (412) flash_encrypt: Encrypting NVS partition...
+I (485) flash_encrypt: Erasing factory partition at offset 0x10000...
+I (612) flash_encrypt: Encrypting factory partition at offset 0x10000...
+I (1845) flash_encrypt: Encrypting bootloader...
+I (1923) flash_encrypt: Flash encryption completed successfully.
+I (1930) flash_encrypt: Resetting to complete flash encryption process...
+
+ets Jul 29 2019 12:21:46
+
+rst:0x3 (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:7176
+load:0x40078000,len:15564
+ho 0 tail 12 room 4
+load:0x40080400,len:4
+0x40080400: _init at ??:?
+
+entry 0x4008069c
+I (27) boot: ESP-IDF v5.1.2 2nd stage bootloader
+I (27) boot: compile time Apr 30 2026 09:42:18
+I (27) boot: Multicore bootloader
+I (30) boot: chip revision: v3.1
+I (34) boot.esp32: SPI Speed      : 40MHz
+I (39) boot.esp32: SPI Mode       : DIO
+I (43) boot.esp32: SPI Flash Size : 4MB
+I (48) boot: Enabling RNG early entropy source...
+
+I (53) boot: ========== Secure Boot V2 ==========
+I (58) secure_boot_v2: Secure boot V2 is enabled
+I (63) secure_boot_v2: Verifying with RSA-PSS...
+I (69) secure_boot_v2: Bootloader signature verified successfully!
+I (76) secure_boot_v2: App signature verified successfully!
+
+I (83) flash_encrypt: ========== Flash Encryption ==========
+I (89) flash_encrypt: Flash encryption is enabled (DEVELOPMENT mode)
+I (96) flash_encrypt: flash encryption is enabled (3 plaintext flashes left)
+
+I (104) boot: Loaded app from partition at offset 0x10000
+I (110) boot: Disabling RNG early entropy source...
+I (116) cpu_start: Multicore app
+I (120) cpu_start: Pro cpu up.
+I (124) cpu_start: Starting app cpu, entry point is 0x40081234
+0x40081234: call_start_cpu1 at /esp/esp-idf/components/esp_system/port/cpu_start.c:141
+
+I (0) cpu_start: App cpu up.
+I (138) cpu_start: Pro cpu start user code
+I (138) cpu_start: cpu freq: 160000000 Hz
+I (138) cpu_start: Application information:
+I (141) cpu_start: Project name:     hello_world
+I (147) cpu_start: App version:      1
+I (151) cpu_start: Compile time:     Apr 30 2026 09:42:12
+I (157) cpu_start: ELF file SHA256:  a3b9c2d1e4f56789...
+I (163) cpu_start: ESP-IDF:          v5.1.2
+I (168) heap_init: Initializing. RAM available for dynamic allocation:
+I (175) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (181) heap_init: At 3FFB7EF8 len 00028108 (160 KiB): DRAM
+I (188) heap_init: At 3FFE0440 len 0001FBC0 (126 KiB): D/IRAM
+I (194) heap_init: At 40094A74 len 0000B58C (45 KiB): IRAM
+I (201) spi_flash: detected chip: generic
+I (205) spi_flash: flash io: dio
+I (209) app_start: Starting scheduler on CPU0
+I (214) app_start: Starting scheduler on CPU1
+I (214) main_task: Started on CPU0
+I (224) main_task: Calling app_main()
+
+Hello world!
+This is esp32 chip with 2 CPU core(s), WiFi/BT/BLE, silicon revision v3.1, 4MB external flash
+Minimum free heap size: 300756 bytes
+Restarting in 10 seconds...

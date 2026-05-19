@@ -1,0 +1,327 @@
+Lab Assignment 9: Building the Decoupled Ingestion
+Pipeline
+Week: 9
+Environment: Docker Compose, Python 3.x
+Required Libraries: paho-mqtt, kafka-python, influxdb-client
+1. Lab Objective
+The objective of this lab is to build a robust, fault-tolerant big data ingestion pipeline. You will
+move away from connecting edge devices directly to a database. Instead, you will use Docker
+Compose to deploy an enterprise software stack consisting of an MQTT Broker (Eclipse
+Mosquitto), a Message Broker (Apache Kafka), and a Time-Series Database (InfluxDB). You will
+then write two decoupled Python microservices to safely route the data between these massive
+infrastructure components.
+2. The Enterprise Scenario
+You are the Cloud Architect for a national smart grid operator. You have 50,000 smart meters
+reporting household power consumption (Watts) every second.
+The Threat: If your backend database goes down for 5 minutes for maintenance, the incoming
+telemetry will hit a brick wall, dropping connections and causing a catastrophic loss of billing
+data.
+Your Architecture: 1. The smart meters publish to MQTT.
+2. Microservice A pulls from MQTT and instantly drops the payload into Kafka. Kafka acts as
+our massive "shock absorber.
+"
+3. Microservice B consumes the data from Kafka at a steady, manageable pace and writes it
+permanently into InfluxDB for time-series analysis.
+3. Step 1: Standing Up the Infrastructure
+We will use Docker Compose to spin up your entire data center locally.
+Create a file named docker-compose.yml in a new directory and paste the following
+configuration. Open your terminal in that directory and run docker-compose up -d.
+docker-compose.yml:
+YAML
+services:
+mosquitto:
+image: eclipse-mosquitto:2
+ports:
+-
+"1883:1883"
+volumes:
+-
+./mosquitto.conf:/mosquitto/config/mosquitto.conf
+zookeeper:
+image: confluentinc/cp-zookeeper:latest
+environment:
+ZOOKEEPER
+CLIENT
+PORT: 2181
+_
+_
+kafka:
+image: confluentinc/cp-kafka:latest
+depends
+on:
+_
+- zookeeper
+ports:
+-
+"9092:9092"
+environment:
+KAFKA
+ZOOKEEPER
+_
+KAFKA
+ADVERTISED
+_
+CONNECT: zookeeper:2181
+LISTENERS: PLAINTEXT://localhost:9092
+_
+KAFKA
+OFFSETS
+_
+TOPIC
+REPLICATION
+FACTOR: 1
+_
+_
+_
+_
+influxdb:
+image: influxdb:2
+ports:
+-
+"8086:8086"
+environment:
+- DOCKER
+INFLUXDB
+INIT
+_
+_
+_
+- DOCKER
+INFLUXDB
+INIT
+MODE=setup
+USERNAME=admin
+_
+_
+_
+- DOCKER
+INFLUXDB
+INIT
+_
+_
+- DOCKER
+INFLUXDB
+INIT
+_
+_
+- DOCKER
+INFLUXDB
+INIT
+_
+_
+_
+_
+PASSWORD=adminpassword
+ORG=smart
+_
+_grid
+BUCKET=telemetry
+(Note: You must create a blank mosquitto.conf file in the same directory and add listener 1883
+and allow
+_
+anonymous true to allow local testing).
+4. Step 2: The MQTT-to-Kafka Bridge (Microservice A)
+This microservice subscribes to the MQTT broker and immediately pushes the payloads into a
+Kafka topic named meter
+_
+data.
+Create mqtt
+to
+_
+_
+kafka.py and complete the TODO sections:
+Python
+import json
+import paho.mqtt.client as mqtt
+from kafka import KafkaProducer
+# --- Config ---
+MQTT
+BROKER = "localhost"
+_
+MQTT
+_
+TOPIC = "grid/meters/#"
+KAFKA
+BROKER = "localhost:9092"
+_
+KAFKA
+TOPIC = "meter
+data"
+_
+_
+# TODO: Initialize the KafkaProducer.
+# Ensure values are serialized to JSON encoded as UTF-8 bytes.
+# YOUR CODE HERE:
+producer = None # Replace this
+def on
+_
+message(client, userdata, msg):
+payload = msg.payload.decode('utf-8')
+print(f"[MQTT Recv] {msg.topic}: {payload}")
+# TODO: Send the payload to the KAFKA
+_
+TOPIC using the Kafka producer.
+# YOUR CODE HERE:
+client = mqtt.Client()
+client.on
+_
+message = on
+_
+message
+client.connect(MQTT
+_
+BROKER, 1883, 60)
+client.subscribe(MQTT
+_
+TOPIC)
+print("Starting MQTT to Kafka Bridge...
+")
+client.loop_
+forever()
+5. Step 3: The Kafka-to-InfluxDB Consumer (Microservice B)
+This microservice is completely decoupled from MQTT. It reads safely from Kafka and writes to
+InfluxDB.
+Create kafka
+to
+_
+_
+influx.py and complete the TODO sections:
+Python
+import json
+from kafka import KafkaConsumer
+from influxdb
+_
+client import InfluxDBClient, Point
+from influxdb
+client.client.write
+_
+_
+api import SYNCHRONOUS
+# --- Config ---
+KAFKA
+BROKER = "localhost:9092"
+_
+KAFKA
+TOPIC = "meter
+data"
+_
+_
+INFLUX
+_
+URL = "http://localhost:8086"
+INFLUX
+_
+TOKEN = "adminpassword" # In a real scenario, use a generated API token
+INFLUX
+ORG = "smart
+_
+_grid"
+INFLUX
+_
+BUCKET = "telemetry"
+# TODO: Initialize the KafkaConsumer.
+# Subscribe to KAFKA
+TOPIC, decode JSON values, and set auto
+offset
+reset='earliest'
+.
+_
+_
+_
+# YOUR CODE HERE:
+consumer = None # Replace this
+# Initialize InfluxDB Client
+client = InfluxDBClient(url=INFLUX
+URL, token=INFLUX
+_
+_
+TOKEN, org=INFLUX
+_
+write
+_
+api = client.write
+_
+api(write
+_
+options=SYNCHRONOUS)
+ORG)
+print("Starting Kafka to InfluxDB Consumer...
+")
+for message in consumer:
+data = message.value
+# Assume incoming data format: {"meter
+id": "M-101"
+,
+_
+"watts": 1450.5}
+# TODO: Create an InfluxDB 'Point'
+.
+# Name the measurement "power
+_
+usage"
+, add the meter
+_
+id as a tag, and the watts as a field.
+# YOUR CODE HERE:
+point = None # Replace this
+# Write to InfluxDB
+write
+_
+api.write(bucket=INFLUX
+_
+BUCKET, org=INFLUX
+_
+ORG, record=point)
+print(f"[Influx Write] {data}")
+6. Simulation and Testing
+1. Ensure your docker-compose stack is running.
+2. Open a terminal and run python kafka
+to
+_
+_
+influx.py.
+3. Open a second terminal and run python mqtt
+to
+_
+_
+kafka.py.
+4. Open a third terminal and act as the Edge Device. Publish a test message using a CLI tool
+or script:
+mosquitto
+_pub -h localhost -t "grid/meters/M-101"
+-m '{"meter
+id": "M-101"
+,
+_
+"watts":
+1450.5}'
+5. Navigate to http://localhost:8086 in your web browser, log in with admin/adminpassword,
+and use the Data Explorer to visualize your data point!
+7. Deliverables for Grading
+Upload the following to the Learning Management System (LMS) by the next lecture:
+1. The Code: Your completed mqtt
+to
+_
+_
+kafka.py and kafka
+to
+_
+_
+influx.py files.
+2. The Dashboard Proof: A screenshot of your local InfluxDB Data Explorer UI showing a
+successful query/graph of your published power
+_
+usage measurement.
+3. Architectural Short Answer (Max 150 words): To prove the decoupling of this
+architecture, perform the following experiment: Stop your kafka
+to
+_
+_
+influx.py script
+(Ctrl+C), but leave the MQTT bridge running. Publish 5 new MQTT messages. Then,
+restart kafka
+to
+_
+_
+influx.py. Describe exactly what happens when the script restarts and
+explain why Kafka enables this fault tolerance.
